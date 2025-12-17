@@ -767,14 +767,12 @@
             });
 
             // 文字样式调整
-            elements.fontSelect.addEventListener('change', updatePreviewSmart);
-            elements.fontSizeInput.addEventListener('input', () => {
-                updatePreviewSmart();
-            });
-            elements.textColorPicker.addEventListener('input', updatePreviewSmart);
-            elements.strokeToggle.addEventListener('change', updatePreviewSmart);
-            elements.strokeColorPicker.addEventListener('input', updatePreviewSmart);
-            elements.boldToggle.addEventListener('change', updatePreviewSmart);
+            elements.fontSelect.addEventListener('change', updatePreviewRealtime);
+            elements.fontSizeInput.addEventListener('input', updatePreviewRealtime);
+            elements.textColorPicker.addEventListener('input', updatePreviewRealtime);
+            elements.strokeToggle.addEventListener('change', updatePreviewRealtime);
+            elements.strokeColorPicker.addEventListener('input', updatePreviewRealtime);
+            elements.boldToggle.addEventListener('change', updatePreviewRealtime);
 
             // 位置调整
             elements.positionXInput.addEventListener('input', () => {
@@ -783,12 +781,8 @@
                 if (textList.length > 0 && textOffsets[currentIndex]) {
                     textOffsets[currentIndex].x = offsetX;
                 }
-                // 位置调整时只更新列表预览，不使用智能判断
-                if (textList.length > 0) {
-                    updatePreview();
-                } else {
-                    updatePreviewSmart();
-                }
+                // 实时更新预览
+                updatePreviewRealtime();
             });
             
             elements.positionYInput.addEventListener('input', () => {
@@ -797,12 +791,8 @@
                 if (textList.length > 0 && textOffsets[currentIndex]) {
                     textOffsets[currentIndex].y = offsetY;
                 }
-                // 位置调整时只更新列表预览，不使用智能判断
-                if (textList.length > 0) {
-                    updatePreview();
-                } else {
-                    updatePreviewSmart();
-                }
+                // 实时更新预览
+                updatePreviewRealtime();
             });
             
             elements.resetPositionBtn.addEventListener('click', resetPosition);
@@ -811,9 +801,9 @@
             elements.uploadIconBtn.addEventListener('click', () => elements.iconInput.click());
             elements.iconInput.addEventListener('change', handleIconUpload);
             elements.removeIconBtn.addEventListener('click', removeIcon);
-            elements.iconSizeInput.addEventListener('input', updatePreviewSmart);
-            elements.iconXInput.addEventListener('input', updatePreviewSmart);
-            elements.iconYInput.addEventListener('input', updatePreviewSmart);
+            elements.iconSizeInput.addEventListener('input', updatePreviewRealtime);
+            elements.iconXInput.addEventListener('input', updatePreviewRealtime);
+            elements.iconYInput.addEventListener('input', updatePreviewRealtime);
             
             // 文字下划色块
             // 色块功能已移除
@@ -1178,6 +1168,31 @@
             // 实时更新预览
             updatePreviewWithText(text);
         }
+        
+        // 实时更新预览（统一处理各种输入变化）
+        function updatePreviewRealtime() {
+            if (!backgroundImage) {
+                return;
+            }
+            
+            // 获取当前应该显示的文字
+            let currentText = '';
+            
+            // 优先使用标题编辑区域的内容
+            if (elements.titleEditArea.style.display !== 'none' && elements.titleContent.value) {
+                currentText = elements.titleContent.value;
+            }
+            // 其次检查手动输入模式
+            else if (document.getElementById('manualTab').classList.contains('active') && elements.manualInput.value) {
+                currentText = elements.manualInput.value;
+            }
+            // 最后使用列表中的数据
+            else if (textList.length > 0 && currentIndex >= 0 && currentIndex < textList.length) {
+                currentText = textList[currentIndex];
+            }
+            
+            updatePreviewWithText(currentText);
+        }
 
         // 智能更新预览：检测是否有手动输入的文字
         function updatePreviewSmart() {
@@ -1508,15 +1523,17 @@
             
             const textElement = document.createElement('div');
             textElement.classList.add('preview-text');
-            textElement.textContent = textList[currentIndex];
+            // 将空格转换为不间断空格，确保空格被正确显示
+            const displayText = textList[currentIndex].replace(/ /g, '\u00A0');
+            textElement.textContent = displayText;
             textElement.style.fontFamily = elements.fontSelect.value;
             // 根据预览区域尺寸调整字体大小，避免过大导致显示问题
             const previewFontSize = Math.min(elements.fontSizeInput.value, 56); // 限制最大预览字体大小
             textElement.style.fontSize = `${previewFontSize}px`;
             textElement.style.color = elements.textColorPicker.value;
             textElement.style.position = 'relative';
-            // 保持空行的显示，但避免不必要的换行
-            textElement.style.whiteSpace = 'pre-line';
+            // 保持空格和换行的显示
+            textElement.style.whiteSpace = 'pre-wrap';
             textElement.style.wordWrap = 'break-word';
             textElement.style.overflow = 'hidden';
             // 设置合适的宽度以避免过度换行
@@ -1641,15 +1658,17 @@
             
             const textElement = document.createElement('div');
             textElement.classList.add('preview-text');
-            textElement.textContent = text;
+            // 将空格转换为不间断空格，确保空格被正确显示
+            const displayText = text.replace(/ /g, '\u00A0');
+            textElement.textContent = displayText;
             textElement.style.fontFamily = elements.fontSelect.value;
             // 根据预览区域尺寸调整字体大小，避免过大导致显示问题
             const previewFontSize = Math.min(elements.fontSizeInput.value, 56); // 限制最大预览字体大小
             textElement.style.fontSize = `${previewFontSize}px`;
             textElement.style.color = elements.textColorPicker.value;
             textElement.style.position = 'relative';
-            // 保持空行的显示，但避免不必要的换行
-            textElement.style.whiteSpace = 'pre-line';
+            // 保持空格和换行的显示
+            textElement.style.whiteSpace = 'pre-wrap';
             textElement.style.wordWrap = 'break-word';
             textElement.style.overflow = 'hidden';
             // 设置合适的宽度以避免过度换行
