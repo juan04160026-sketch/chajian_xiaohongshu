@@ -826,6 +826,9 @@
             // 预览标题切换
             elements.previewSelect.addEventListener('change', handlePreviewSelectChange);
             
+            // 标题编辑区域实时同步预览
+            elements.titleContent.addEventListener('input', handleTitleContentChange);
+            
             // 导出文件夹选择
             elements.selectFolderBtn.addEventListener('click', selectExportFolder);
             
@@ -1155,6 +1158,24 @@
             }
             
             // 直接更新预览显示输入框的内容（包括空内容）
+            updatePreviewWithText(text);
+        }
+        
+        // 处理标题编辑区域内容变化（实时同步预览）
+        function handleTitleContentChange() {
+            const text = elements.titleContent.value;
+            
+            // 更新列表中的数据
+            if (textList.length > 0 && currentIndex >= 0 && currentIndex < textList.length) {
+                textList[currentIndex] = text;
+            }
+            
+            // 如果没有背景图，不需要更新预览
+            if (!backgroundImage) {
+                return;
+            }
+            
+            // 实时更新预览
             updatePreviewWithText(text);
         }
 
